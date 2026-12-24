@@ -5,142 +5,365 @@
   <meta charset="UTF-8">
   <meta name="viewport"
         content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090711">
   <title>Для тебя ♡</title>
+
   <style>
     * { box-sizing: border-box; }
 
-    body {
+    html, body {
       margin: 0;
-      background: #000;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090711;
       color: #fff;
-      font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont,
+                   "Segoe UI", Arial, sans-serif;
     }
 
     main {
-      min-height: 100vh;
-      min-height: 100dvh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      position: relative;
-      background: #000;
-    }
-
-    #welcome {
-      text-align: center;
-      padding: 24px;
-      z-index: 2;
-    }
-
-    h1 {
-      font-weight: 400;
-      font-size: 30px;
-      margin-bottom: 30px;
-    }
-
-    button {
-      background: #f0c7dd;
-      border: none;
-      border-radius: 30px;
-      padding: 16px 28px;
-      font-size: 17px;
-      color: #281c27;
-      cursor: pointer;
-    }
-
-    #flower {
-      display: none;
       width: 100%;
       height: 100vh;
       height: 100dvh;
-      object-fit: contain;
-      background: #000;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(ellipse at 50% 45%,
+          #24152c 0%, #100b19 45%, #090711 85%);
     }
 
-    #message {
-      display: none;
+    .screen {
       position: absolute;
-      bottom: 8%;
-      left: 0;
-      right: 0;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
       text-align: center;
+      padding: 24px;
+      transition: opacity 0.7s ease;
+      z-index: 2;
+    }
+
+    .hidden {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+      transition: opacity 0.7s ease, visibility 0s 0.7s;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(45px, 11vw, 68px);
+      font-weight: normal;
+      color: #fff0f8;
+      margin: 0 0 40px;
+    }
+
+    button {
+      appearance: none;
+      -webkit-appearance: none;
+      background: #edc4da;
+      color: #30202c;
+      border: none;
+      border-radius: 100px;
+      padding: 15px 37px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    /* Экран письма */
+
+    .envelope {
+      width: 260px;
+      height: 175px;
+      position: relative;
+      cursor: pointer;
+      margin-bottom: 35px;
+      perspective: 700px;
+      filter: drop-shadow(0 15px 25px rgba(0,0,0,.3));
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: #d7a9c2;
+      border-radius: 7px;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 105px;
+      background: #e9bfd5;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.8s ease;
+      z-index: 4;
+    }
+
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      background: #e3b4cd;
+      clip-path: polygon(
+        0 0, 50% 55%, 100% 0,
+        100% 100%, 0 100%
+      );
+      border-radius: 7px;
       z-index: 3;
     }
 
-    #message p {
-      font-size: 22px;
-      margin-bottom: 20px;
+    .seal {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      color: #9c496e;
+      font-size: 28px;
+      z-index: 5;
+      transition: opacity 0.3s;
+    }
+
+    .envelope.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope.open .seal {
+      opacity: 0;
+    }
+
+    .letter {
+      display: none;
+      max-width: 350px;
+      width: 100%;
+      padding: 34px 26px;
+      background: #fff3f7;
+      color: #493142;
+      border-radius: 8px;
+      box-shadow: 0 15px 45px rgba(0,0,0,.25);
+      animation: letterAppear 0.8s ease both;
+    }
+
+    .letter p {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 19px;
+      line-height: 1.8;
+      margin: 0;
+    }
+
+    .letter .heart {
+      font-size: 24px;
+      color: #ba6a91;
+      margin-top: 20px;
+    }
+
+    #giftButton {
+      display: none;
+      margin-top: 30px;
+    }
+
+    .hint {
+      color: #d6afc6;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    @keyframes letterAppear {
+      from {
+        opacity: 0;
+        transform: translateY(25px) scale(.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Экран букета */
+
+    #flower {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      opacity: 0;
+      z-index: 1;
+      transition: opacity .6s ease;
+    }
+
+    #flower.visible {
+      opacity: 1;
+    }
+
+    #final {
+      justify-content: flex-end;
+      padding-bottom: max(45px, env(safe-area-inset-bottom));
+      background: linear-gradient(
+        to bottom,
+        transparent 60%,
+        rgba(0,0,0,.75) 100%
+      );
+    }
+
+    #replayButton {
+      background: rgba(237,196,218,.14);
+      border: 1px solid #edc4da;
+      color: #f5d5e5;
+      backdrop-filter: blur(8px);
     }
 
     #status {
-      color: #ddd;
-      margin-top: 20px;
-      font-size: 14px;
+      color: #e3b4cd;
+      font-size: 13px;
+      margin-top: 15px;
+      min-height: 18px;
     }
   </style>
 </head>
+
 <body>
   <main>
-    <div id="welcome">
-      <h1>Для тебя ♡</h1>
-      <button id="openButton">Открыть подарок</button>
-      <p id="status"></p>
-    </div>
 
+    <!-- 01. Приветствие -->
+    <section id="welcome" class="screen">
+      <h1>Для тебя ♡</h1>
+      <button id="openButton">Открыть</button>
+    </section>
+
+    <!-- 02. Письмо -->
+    <section id="letterScreen" class="screen hidden">
+
+      <div id="envelope" class="envelope"
+           role="button" tabindex="0"
+           aria-label="Открыть письмо">
+        <div class="envelope-back"></div>
+        <div class="envelope-flap"></div>
+        <div class="envelope-front"></div>
+        <div class="seal">♥</div>
+      </div>
+
+      <p id="hint" class="hint">Нажми на конверт ♡</p>
+
+      <div id="letter" class="letter">
+        <p>
+          Я очень сильно скучаю.
+          Хочу, чтобы ты знала, что я с тобой,
+          и чтобы всё-всё получилось у тебя
+          в этот трудный момент.
+        </p>
+        <div class="heart">♡</div>
+      </div>
+
+      <button id="giftButton">Посмотреть подарок</button>
+      <div id="status"></div>
+    </section>
+
+    <!-- 03. Букет -->
     <video id="flower"
            playsinline
            webkit-playsinline
            preload="auto">
       <source src="./bouquet.mp4" type="video/mp4">
-      Ваш браузер не поддерживает видео.
     </video>
 
-    <div id="message">
-      <p>Эти цветы — для тебя ♡</p>
-      <button id="replayButton">Посмотреть ещё раз</button>
-    </div>
+    <section id="final" class="screen hidden">
+      <button id="replayButton">↻ Собрать заново</button>
+    </section>
+
   </main>
 
   <script>
-    const video = document.getElementById("flower");
     const welcome = document.getElementById("welcome");
-    const message = document.getElementById("message");
+    const letterScreen = document.getElementById("letterScreen");
+    const envelope = document.getElementById("envelope");
+    const letter = document.getElementById("letter");
+    const hint = document.getElementById("hint");
+    const giftButton = document.getElementById("giftButton");
+    const video = document.getElementById("flower");
+    const final = document.getElementById("final");
     const status = document.getElementById("status");
 
+    video.controls = false;
+
     document.getElementById("openButton")
-      .addEventListener("click", async () => {
-        status.textContent = "Загружаем подарок...";
-
-        try {
-          video.pause();
-          video.currentTime = 0;
-          video.style.display = "block";
-          video.controls = true;
-
-          await video.play();
-
-          welcome.style.display = "none";
-          status.textContent = "";
-        } catch (error) {
-          status.textContent =
-            "Не удалось запустить видео. Нажми Play на плеере.";
-          console.error(error);
-        }
+      .addEventListener("click", () => {
+        welcome.classList.add("hidden");
+        letterScreen.classList.remove("hidden");
       });
 
+    let opened = false;
+
+    function openLetter() {
+      if (opened) return;
+      opened = true;
+
+      envelope.classList.add("open");
+      hint.style.display = "none";
+
+      setTimeout(() => {
+        envelope.style.display = "none";
+        letter.style.display = "block";
+        giftButton.style.display = "block";
+      }, 850);
+    }
+
+    envelope.addEventListener("click", openLetter);
+
+    envelope.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openLetter();
+      }
+    });
+
+    giftButton.addEventListener("click", async () => {
+      giftButton.disabled = true;
+      status.textContent = "Готовим подарок...";
+
+      try {
+        video.pause();
+        video.currentTime = 0;
+        await video.play();
+
+        letterScreen.classList.add("hidden");
+        video.classList.add("visible");
+        final.classList.add("hidden");
+        status.textContent = "";
+      } catch (error) {
+        giftButton.disabled = false;
+        status.textContent =
+          "Не удалось открыть подарок. Попробуй ещё раз.";
+        console.error(error);
+      }
+    });
+
     video.addEventListener("ended", () => {
-      message.style.display = "block";
+      final.classList.remove("hidden");
     });
 
     document.getElementById("replayButton")
       .addEventListener("click", async () => {
-        message.style.display = "none";
-        video.currentTime = 0;
         try {
+          video.currentTime = 0;
           await video.play();
+          final.classList.add("hidden");
         } catch (error) {
-          video.controls = true;
           console.error(error);
         }
       });
