@@ -4,60 +4,146 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport"
-        content="width=device-width, initial-scale=1">
-  <title>Для тебя</title>
+        content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Для тебя ♡</title>
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      background: #050505;
-      color: white;
-      font-family: -apple-system, Arial, sans-serif;
+      background: #000;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
     }
+
     main {
+      min-height: 100vh;
       min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      background: #000;
     }
-    video {
-      width: 100%;
-      height: 100dvh;
-      object-fit: contain;
-      display: none;
+
+    #welcome {
+      text-align: center;
+      padding: 24px;
+      z-index: 2;
     }
+
+    h1 {
+      font-weight: 400;
+      font-size: 30px;
+      margin-bottom: 30px;
+    }
+
     button {
       background: #f0c7dd;
       border: none;
       border-radius: 30px;
-      padding: 16px 30px;
+      padding: 16px 28px;
       font-size: 17px;
       color: #281c27;
+      cursor: pointer;
+    }
+
+    #flower {
+      display: none;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      object-fit: contain;
+      background: #000;
+    }
+
+    #message {
+      display: none;
+      position: absolute;
+      bottom: 8%;
+      left: 0;
+      right: 0;
+      text-align: center;
+      z-index: 3;
+    }
+
+    #message p {
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+
+    #status {
+      color: #ddd;
+      margin-top: 20px;
+      font-size: 14px;
     }
   </style>
 </head>
 <body>
   <main>
     <div id="welcome">
-      <h2>Для тебя ♡</h2>
-      <button onclick="start()">Открыть подарок</button>
+      <h1>Для тебя ♡</h1>
+      <button id="openButton">Открыть подарок</button>
+      <p id="status"></p>
     </div>
 
-    <video id="flower" playsinline preload="metadata">
-      <source src="bouquet.mp4" type="video/mp4">
+    <video id="flower"
+           playsinline
+           webkit-playsinline
+           preload="auto">
+      <source src="./bouquet.mp4" type="video/mp4">
+      Ваш браузер не поддерживает видео.
     </video>
+
+    <div id="message">
+      <p>Эти цветы — для тебя ♡</p>
+      <button id="replayButton">Посмотреть ещё раз</button>
+    </div>
   </main>
 
   <script>
-    function start() {
-      const video = document.getElementById("flower");
-      video.style.display = "block";
-      document.getElementById("welcome").style.display = "none";
-      video.play().catch(() => {
-        video.controls = true;
+    const video = document.getElementById("flower");
+    const welcome = document.getElementById("welcome");
+    const message = document.getElementById("message");
+    const status = document.getElementById("status");
+
+    document.getElementById("openButton")
+      .addEventListener("click", async () => {
+        status.textContent = "Загружаем подарок...";
+
+        try {
+          video.pause();
+          video.currentTime = 0;
+          video.style.display = "block";
+          video.controls = true;
+
+          await video.play();
+
+          welcome.style.display = "none";
+          status.textContent = "";
+        } catch (error) {
+          status.textContent =
+            "Не удалось запустить видео. Нажми Play на плеере.";
+          console.error(error);
+        }
       });
-    }
+
+    video.addEventListener("ended", () => {
+      message.style.display = "block";
+    });
+
+    document.getElementById("replayButton")
+      .addEventListener("click", async () => {
+        message.style.display = "none";
+        video.currentTime = 0;
+        try {
+          await video.play();
+        } catch (error) {
+          video.controls = true;
+          console.error(error);
+        }
+      });
   </script>
 </body>
 </html>
